@@ -4189,7 +4189,7 @@ body:has(#cartPage:not(.hidden)) .float-cart { display: none !important; }
 }
 .bc-chip {
   position: absolute;
-  top: 0;
+  top: 6px;
   right: 3px;
   z-index: 2;
   width: 43px;
