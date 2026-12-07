@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /assets/
+Disallow: /?view=customers
+Disallow: /?view=orders
+Disallow: /?view=cart
+Disallow: /?view=order
+Disallow: /?view=my-orders
+Disallow: /?view=signup
+Disallow: /assets/vendor/
+
+Sitemap: https://drup-shop.ir/sitemap.xml
