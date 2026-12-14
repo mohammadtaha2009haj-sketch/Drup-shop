@@ -1,0 +1,31 @@
+name: Deploy Drup Shop Production
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: drup-shop-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare clean static assets
+        run: |
+          mkdir -p .cloudflare-deploy
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='node_modules/' --exclude='.cloudflare-deploy/' ./ .cloudflare-deploy/
+
+      - name: Deploy production site
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: efa5505ef8ec5e3fac04f71eac86a7a9
+          command: deploy --name reddit --assets ./.cloudflare-deploy --compatibility-date 2026-12-08
