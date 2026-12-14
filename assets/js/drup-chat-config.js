@@ -1,37 +1,23 @@
-/*
- * Drup Shop — تنظیمات چت‌بات پشتیبانی
- * ------------------------------------------------------------------
- * تمام تنظیمات چت‌بات فقط در همین فایل است. برای اتصال به سرویس واقعی
- * فقط همین فایل را ویرایش کن؛ نیازی به دست زدن به رابط کاربری نیست.
- *
- * وضعیت فعلی: mode = 'mock' (حالت آزمایشی).
- * در این حالت هیچ درخواستی به هیچ سرور خارجی ارسال نمی‌شود.
- */
+
 (function () {
   'use strict';
 
   var ns = (window.DrupChat = window.DrupChat || {});
 
   ns.config = {
-    /*
-     * 'mock' → حالت آزمایشی (پیش‌فرض و امن)
-     * 'api'  → اتصال واقعی؛ فقط وقتی کار می‌کند که بخش api پایین کامل تنظیم شده باشد.
-     *          اگر url یا buildRequest یا parseResponse تنظیم نشده باشند،
-     *          چت‌بات خودکار در حالت آزمایشی می‌ماند.
-     */
-    mode: 'mock',
+    mode: 'api',
 
     ui: {
-      welcomeDelayMs: 700,       // فاصلهٔ نمایش پیام خوشامدگویی پس از آماده شدن سایت
-      welcomeDurationMs: 10000,  // بسته شدن خودکار پیام خوشامدگویی (۱۰ ثانیه)
-      hideInAdmin: true,         // در پنل مدیریت فروشگاه نمایش داده نشود
-      showMockNotice: true,      // در حالت آزمایشی، برچسب «آزمایشی» نشان بده
-      maxMessageLength: 1000,    // حداکثر طول پیام کاربر
-      historyLimit: 20           // حداکثر تعداد پیام‌های قبلی که به API داده می‌شود
+      welcomeDelayMs: 700,
+      welcomeDurationMs: 10000,
+      hideInAdmin: true,
+      showMockNotice: false,
+      maxMessageLength: 1000,
+      historyLimit: 10
     },
 
     texts: {
-      welcome: 'پشتیبانی هوش مصنوعی دراپ شاپ.\nسوالت رو بپرس؟',
+      welcome: 'پشتیبانی هوش مصنوعی دراپ شاپ.\nسوالی داری در خدمتم!',
       welcomeClose: 'بستن پیام',
       fabOpen: 'باز کردن پشتیبانی هوش مصنوعی',
       fabClose: 'بستن پنجره گفتگو',
@@ -53,58 +39,51 @@
       emptyHint: 'پیام خالیه؛ اول چیزی بنویس.',
       retry: 'تلاش دوباره',
       errors: {
-        network: 'اتصال به سرویس پشتیبانی برقرار نشد. اینترنتت رو بررسی کن و دوباره تلاش کن.',
+        network: 'اتصال به سرویس پشتیبانی برقرار نشد.',
         timeout: 'پاسخ دیر رسید. دوباره تلاش کن.',
-        invalid_response: 'پاسخ دریافتی قابل‌استفاده نبود. دوباره تلاش کن.',
-        http: 'سرویس پشتیبانی الان پاسخ نمی‌ده. کمی بعد دوباره تلاش کن.',
+        invalid_response: 'پاسخ دریافتی قابل‌استفاده نبود.',
+        http: 'سرویس پشتیبانی الان پاسخ نمی‌ده.',
         unknown: 'مشکلی پیش اومد. دوباره تلاش کن.'
       }
     },
 
-    /* ---------------- حالت آزمایشی ---------------- */
     mock: {
       minDelayMs: 900,
       maxDelayMs: 1500,
-      // متن ثابت و شفاف؛ وانمود نمی‌کند پاسخ واقعی هوش مصنوعی است.
-      replyText: 'رابط چت‌بات در حالت آزمایشی است و هنوز به سرویس هوش مصنوعی متصل نشده است.'
+      replyText: 'نسخه آزمایشی'
     },
 
-    /* ---------------- حالت اتصال واقعی (فعلاً خالی) ----------------
-     * هیچ آدرس یا ساختاری حدس زده نشده است. وقتی اطلاعات API را داشتی
-     * این بخش را پر کن و mode را روی 'api' بگذار.
-     */
     api: {
-      url: '',                 // آدرس API؛ باید https باشد (یا هم‌مبدأ با سایت)
-      method: 'POST',          // روش ارسال: 'POST' یا 'GET'
-      headers: { 'Content-Type': 'application/json' }, // هدرهای ثابت؛ هر چیزی که API لازم دارد
-      timeoutMs: 20000,        // حداکثر زمان انتظار
-      credentials: 'omit',     // 'omit' | 'same-origin' | 'include'
-      responseType: 'json',    // 'json' | 'text'
+      url: 'https://drup-shop-chat.3699.workers.dev/chat',
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      timeoutMs: 25000,
+      credentials: 'omit',
+      responseType: 'json',
 
-      /*
-       * ساختار داده‌ای که ارسال می‌شود را خودت تعیین می‌کنی.
-       * ورودی (ctx):
-       *   ctx.message   → متن پیام کاربر
-       *   ctx.history   → آرایه‌ای از { role: 'user' | 'assistant', content }
-       *   ctx.sessionId → شناسهٔ تصادفی همین بازدید (فقط در حافظهٔ مرورگر)
-       *   ctx.pageUrl   → آدرس صفحهٔ فعلی
-       * خروجی: یک شیء (برای POST به JSON تبدیل می‌شود، برای GET به query string)
-       * یا یک رشته (برای POST همان‌طور که هست ارسال می‌شود).
-       *
-       * مثال فرضی (برای نمایش شکل کار؛ با API واقعی تطبیق بده):
-       *   buildRequest: function (ctx) { return { question: ctx.message }; },
-       */
-      buildRequest: null,
+      buildRequest: function (ctx) {
+        var messages = Array.isArray(ctx.history)
+          ? ctx.history.slice(-10)
+          : [];
 
-      /*
-       * ساختار پاسخ را خودت تفسیر می‌کنی.
-       * ورودی: داده‌ای که از سرور رسیده (JSON پارس‌شده یا متن، طبق responseType)
-       * خروجی: متن پاسخ (string) یا { text: '...' }
-       *
-       * مثال فرضی:
-       *   parseResponse: function (data) { return data.answer; },
-       */
-      parseResponse: null
+        messages.push({
+          role: 'user',
+          content: ctx.message
+        });
+
+        return { messages: messages };
+      },
+
+      parseResponse: function (data) {
+        if (!data || data.ok !== true ||
+            typeof data.answer !== 'string') {
+          throw new Error('Invalid chat response');
+        }
+
+        return data.answer;
+      }
     }
   };
 })();
