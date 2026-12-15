@@ -1,0 +1,2 @@
+GitHub Pages redeploy trigger.
+This file is intentionally harmless; its addition creates a new commit so the existing GitHub Actions workflow runs again.
