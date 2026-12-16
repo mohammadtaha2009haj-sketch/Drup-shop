@@ -227,8 +227,7 @@
     p.setAttribute('dir', 'auto');
 
     // نمایش امن متن؛ بدون تزریق HTML
-    p.textContent = String(text == null ? '' : text);
-
+    p.textContent = text;
     // حفظ خطوط جدید و خوانایی پاسخ‌های چندخطی
     p.style.whiteSpace = 'pre-wrap';
     p.style.lineHeight = '1.9';
