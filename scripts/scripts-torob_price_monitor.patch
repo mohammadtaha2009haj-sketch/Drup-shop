@@ -1,0 +1,59 @@
+--- a/scripts/torob_price_monitor.py
++++ b/scripts/torob_price_monitor.py
+@@
+ def run_source(monitor, source, url_field, price_field, rpc_name, price_getter):
+     url = monitor.get(url_field)
+     if not url:
+-        return
++        print(json.dumps({
++            "monitor_id": monitor["id"],
++            "source": source,
++            "status": "skipped",
++            "reason": "no_reference_url",
++        }, ensure_ascii=False))
++        return True
+@@
+         print(json.dumps({
+             "monitor_id": monitor_id,
+             "source": source,
+             "reference_price_toman": source_price,
+             "previous_reference_price_toman": monitor.get(price_field),
+             "result": result,
+         }, ensure_ascii=False))
++        return True
+     except Exception as exc:
+         save_error(monitor_id, source, exc)
++        return False
+@@
+-    for monitor in monitors:
+-        run_source(
+-            monitor, "torob", "torob_url", "last_torob_price",
+-            "apply_torob_price_update", get_torob_reference_price_toman,
+-        )
+-        run_source(
+-            monitor, "basalam", "basalam_url", "last_basalam_price",
+-            "apply_basalam_price_update", get_basalam_reference_price_toman,
+-        )
++    failures = 0
++    attempted = 0
++    for monitor in monitors:
++        sources = (
++            (monitor, "torob", "torob_url", "last_torob_price",
++             "apply_torob_price_update", get_torob_reference_price_toman),
++            (monitor, "basalam", "basalam_url", "last_basalam_price",
++             "apply_basalam_price_update", get_basalam_reference_price_toman),
++        )
++        for args in sources:
++            if monitor.get(args[2]):
++                attempted += 1
++                if not run_source(*args):
++                    failures += 1
++
++    print(json.dumps({
++        "monitors": len(monitors),
++        "sources_attempted": attempted,
++        "sources_failed": failures,
++        "status": "failed" if failures else "success",
++    }, ensure_ascii=False))
++    if failures:
++        raise SystemExit(1)
